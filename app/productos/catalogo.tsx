@@ -8,8 +8,8 @@ import {
   ImageIcon,
   LogoMark,
   PlusIcon,
-  UserIcon,
 } from "../_components/icons";
+import { LogoutButton } from "../_components/logout-button";
 import { Screen } from "../_components/screen";
 
 const products = [
@@ -201,10 +201,7 @@ export function Catalogo() {
           </svg>
           Agregar
         </Link>
-        <Link href="/" className={`${navItem} font-medium text-muted`}>
-          <UserIcon />
-          Cuenta
-        </Link>
+        <LogoutButton className={`${navItem} font-medium text-muted`} />
       </nav>
     </Screen>
   );

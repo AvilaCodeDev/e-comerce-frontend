@@ -1,0 +1,211 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError, createApiClient } from "./api-client";
+import { createSession } from "./session";
+
+function memoryStorage(): Storage {
+  const data = new Map<string, string>();
+  return {
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => void data.set(k, v),
+    removeItem: (k) => void data.delete(k),
+  } as Storage;
+}
+
+function json(status: number, body: unknown) {
+  return Promise.resolve(
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+}
+
+let fetchMock: ReturnType<typeof vi.fn>;
+let session: ReturnType<typeof createSession>;
+let api: ReturnType<typeof createApiClient>;
+
+beforeEach(() => {
+  fetchMock = vi.fn();
+  const storage = memoryStorage();
+  session = createSession(() => storage);
+  api = createApiClient({ fetch: fetchMock as unknown as typeof fetch, session });
+});
+
+describe("login", () => {
+  it("envía POST JSON sin Bearer y guarda el token", async () => {
+    fetchMock.mockReturnValue(json(200, { token: "abc123" }));
+
+    await api.login("ana@correo.com", "secreta123");
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/usuarios/login");
+    expect(init.method).toBe("POST");
+    expect(init.headers["Content-Type"]).toBe("application/json");
+    expect(init.headers.Authorization).toBeUndefined();
+    expect(JSON.parse(init.body)).toEqual({ email: "ana@correo.com", password: "secreta123" });
+    expect(session.getToken()).toBe("abc123");
+  });
+
+  it("normaliza un 400 con el mensaje del servidor y no guarda token", async () => {
+    fetchMock.mockReturnValue(json(400, { mensaje: "Email o contraseña incorrectos" }));
+
+    await expect(api.login("a@b.c", "x")).rejects.toMatchObject({
+      status: 400,
+      message: "Email o contraseña incorrectos",
+    });
+    expect(session.getToken()).toBeNull();
+  });
+});
+
+describe("registraUsuario", () => {
+  it("envía alta_usuario en snake_case y luego hace login con las mismas credenciales", async () => {
+    fetchMock
+      .mockReturnValueOnce(json(200, { mensaje: "OK" }))
+      .mockReturnValueOnce(json(200, { token: "nuevo" }));
+
+    await api.registraUsuario({
+      email: "ana@correo.com",
+      password: "Secreta123",
+      nombre: "Ana",
+      apellidoPaterno: "Martínez",
+      fechaNacimiento: "2000-05-01",
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/usuarios/alta_usuario");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      apellido_paterno: "Martínez",
+      fecha_nacimiento: "2000-05-01",
+    });
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/usuarios/login");
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
+      email: "ana@correo.com",
+      password: "Secreta123",
+    });
+    expect(session.getToken()).toBe("nuevo");
+  });
+
+  it("no hace login si el alta falla (correo duplicado)", async () => {
+    fetchMock.mockReturnValue(json(400, { mensaje: "El correo ya existe" }));
+
+    await expect(
+      api.registraUsuario({ email: "a@b.c", password: "x" }),
+    ).rejects.toMatchObject({ message: "El correo ya existe" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("registraUsuario con login fallido", () => {
+  it("avisa que la cuenta se creó si el login automático falla", async () => {
+    fetchMock
+      .mockReturnValueOnce(json(200, { mensaje: "OK" }))
+      .mockReturnValueOnce(json(500, { mensaje: "Fallo" }));
+
+    await expect(
+      api.registraUsuario({ email: "a@b.c", password: "x" }),
+    ).rejects.toMatchObject({ message: expect.stringContaining("cuenta se creó") });
+  });
+});
+
+describe("logout", () => {
+  it("envía Bearer y borra el token", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, { mensaje: "OK" }));
+
+    await api.logout();
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/usuarios/logout");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(session.getToken()).toBeNull();
+  });
+
+  it("borra el token aunque el servidor falle", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(500, { mensaje: "Error interno" }));
+
+    await api.logout();
+
+    expect(session.getToken()).toBeNull();
+  });
+
+  it("no deja aviso de sesión expirada si el servidor responde 401", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(401, { mensaje: "Token ausente o inválido" }));
+
+    await api.logout();
+
+    expect(session.getToken()).toBeNull();
+    expect(session.takeExpiredNotice()).toBe(false);
+  });
+
+  it("borra el token aunque la red falle", async () => {
+    session.setToken("tok");
+    fetchMock.mockRejectedValue(new TypeError("network"));
+
+    await api.logout();
+
+    expect(session.getToken()).toBeNull();
+  });
+});
+
+describe("llamadas protegidas", () => {
+  it("convierte camelCase a snake_case al enviar y snake_case a camelCase al recibir", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, { id_usuario: 7, nombre_completo: "Ana" }));
+
+    const result = await api.call("usuarios", "consulta_usuario", { fechaNacimiento: "2000-01-01" });
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ fecha_nacimiento: "2000-01-01" });
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer tok");
+    expect(result).toEqual({ idUsuario: 7, nombreCompleto: "Ana" });
+  });
+
+  it("convierte claves dentro de arreglos anidados", async () => {
+    fetchMock.mockReturnValue(json(200, [{ id_articulo: 1, fotos_b64: ["x"] }]));
+
+    expect(await api.call("articulos", "lista_articulos")).toEqual([
+      { idArticulo: 1, fotosB64: ["x"] },
+    ]);
+  });
+
+  it("un 401 limpia la sesión, marca expirada y notifica", async () => {
+    session.setToken("tok");
+    const listener = vi.fn();
+    session.subscribe(listener);
+    fetchMock.mockReturnValue(json(401, { mensaje: "Token ausente o inválido" }));
+
+    await expect(api.call("articulos", "lista_articulos")).rejects.toMatchObject({ status: 401 });
+
+    expect(session.getToken()).toBeNull();
+    expect(session.takeExpiredNotice()).toBe(true);
+    expect(session.takeExpiredNotice()).toBe(false);
+    expect(listener).toHaveBeenCalled();
+  });
+
+  it("normaliza un 500 con mensaje del servidor", async () => {
+    fetchMock.mockReturnValue(json(500, { mensaje: "Fallo interno" }));
+
+    const error = await api.call("articulos", "lista_articulos").catch((e) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 500, message: "Fallo interno" });
+  });
+
+  it("usa un mensaje genérico si el cuerpo de error no es JSON", async () => {
+    fetchMock.mockReturnValue(Promise.resolve(new Response("<html>", { status: 502 })));
+
+    await expect(api.call("articulos", "lista_articulos")).rejects.toMatchObject({
+      status: 502,
+      message: "Error del servidor",
+    });
+  });
+
+  it("normaliza un fallo de red", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    await expect(api.call("articulos", "lista_articulos")).rejects.toMatchObject({
+      status: 0,
+      message: "No se pudo conectar con el servidor",
+    });
+  });
+});
