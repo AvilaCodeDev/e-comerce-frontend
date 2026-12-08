@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inicio de sesión</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0E0F11}
+a{color:#4590FF}a:hover{color:#EDEDEA}
+::placeholder{color:#8A8D94}
+input:focus{outline:2px solid #4590FF;outline-offset:1px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px 24px 32px; display: flex; flex-direction: column; overflow: hidden; font-family: Inter, system-ui, sans-serif; background: #0E0F11; color: #EDEDEA">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" stroke="#EDEDEA" stroke-width="2"></rect><path d="M9 11h10l-1 9H10l-1-9Z" stroke="#EDEDEA" stroke-width="2" stroke-linejoin="round"></path><path d="M11.5 11V9.5a2.5 2.5 0 0 1 5 0V11" stroke="#EDEDEA" stroke-width="2"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">Tienda</span>
+</div>
+<div aria-hidden="true" style="margin-top: 40px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 216px">
+<div style="aspect-ratio: 1; border-radius: 8px; background: #1C1D21"></div>
+<div style="aspect-ratio: 1; border-radius: 8px; background: {{accent}}"></div>
+<div style="aspect-ratio: 1; border-radius: 8px; background: #26282D"></div>
+<div style="aspect-ratio: 1; border-radius: 8px; background: #1C1D21"></div>
+<div style="aspect-ratio: 1; border-radius: 8px; background: #2F3137"></div>
+<div style="aspect-ratio: 1; border-radius: 8px; background: #1C1D21"></div>
+</div>
+<div style="margin-top: 28px; display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.2; letter-spacing: -0.02em">Inicia sesión</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A1A3A9">Bienvenido de nuevo. Ingresa tus datos para continuar.</p>
+</div>
+<form style="margin: 32px 0 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="login-email" style="font-size: 14px; font-weight: 500">Correo electrónico</label>
+<input id="login-email" type="email" placeholder="nombre@correo.com" autocomplete="email" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #34363C; border-radius: 12px; background: #1C1D21; font: inherit; font-size: 16px; color: #EDEDEA">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+<label for="login-pass" style="font-size: 14px; font-weight: 500">Contraseña</label>
+<a href="#" style="font-size: 13px; font-weight: 500; color: {{accent}}">¿Olvidaste tu contraseña?</a>
+</div>
+<input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #34363C; border-radius: 12px; background: #1C1D21; font: inherit; font-size: 16px; color: #EDEDEA">
+</div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 28px">
+<input id="login-remember" type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: {{accent}}">
+<label for="login-remember" style="font-size: 14px; color: #C9CACE">Recordarme en este dispositivo</label>
+</div>
+<a href="Listado.dc.html" style="margin-top: 8px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: {{accent}}; color: #0E0F11; font-size: 16px; font-weight: 600; text-decoration: none">Iniciar sesión</a>
+</form>
+<p style="margin: auto 0 0; padding-top: 20px; font-size: 14px; color: #A1A3A9; text-align: center">¿No tienes cuenta? <a href="Registro.dc.html" style="font-weight: 600; color: {{accent}}">Crear cuenta</a></p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4590FF","options":["#4590FF","#7DCFB6","#E8B08A","#EDEDEA"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#4590FF' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Inicio de sesión",
+      "is_interactive": true
+    },
+    {
+      "file": "Registro.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 900,
+      "title": "Registro",
+      "is_interactive": true
+    },
+    {
+      "file": "Listado.dc.html",
+      "x": 0,
+      "y": 1224,
+      "w": 390,
+      "h": 1500,
+      "title": "Listado de productos",
+      "is_interactive": true
+    },
+    {
+      "file": "AltaProducto.dc.html",
+      "x": 470,
+      "y": 1224,
+      "w": 390,
+      "h": 1070,
+      "title": "Alta de producto",
+      "is_interactive": true
+    },
+    {
+      "file": "Carrito.dc.html",
+      "x": 940,
+      "y": 1224,
+      "w": 390,
+      "h": 910,
+      "title": "Carrito de compras",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "auth",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 860,
+      "text": "Autenticación",
+      "kind": "title1"
+    },
+    {
+      "id": "store",
+      "x": 0,
+      "y": 934,
+      "w": 240,
+      "maxW": 1330,
+      "text": "Catálogo y compra",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
