@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { api, type Articulo } from "@/lib/api-client";
+import { formatMxn } from "@/lib/moneda";
 import {
   BagIcon,
   Brand,
@@ -12,17 +14,6 @@ import {
 import { LogoutButton } from "../_components/logout-button";
 import { Screen } from "../_components/screen";
 
-const products = [
-  { id: 1, name: "Taza de cerámica mate", price: "$289.00" },
-  { id: 2, name: "Audífonos inalámbricos", price: "$1,499.00" },
-  { id: 3, name: "Playera de algodón orgánico", price: "$399.00" },
-  { id: 4, name: "Mochila urbana 20 L", price: "$1,150.00" },
-  { id: 5, name: "Lámpara de escritorio LED", price: "$749.00" },
-  { id: 6, name: "Teclado mecánico compacto", price: "$1,899.00" },
-  { id: 7, name: "Sudadera básica", price: "$699.00" },
-  { id: 8, name: "Botella térmica 750 ml", price: "$459.00" },
-];
-
 const BASE_CART = 4;
 
 const navItem =
@@ -31,6 +22,26 @@ const navItem =
 export function Catalogo() {
   const [added, setAdded] = useState<number[]>([]);
   const cartCount = BASE_CART + added.length;
+  const [products, setProducts] = useState<Articulo[]>([]);
+  const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setStatus("loading");
+    try {
+      setProducts(await api.listaArticulos());
+      setStatus("ready");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Error del servidor");
+      setStatus("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    // Carga inicial desde el servidor al montar el cascarón estático.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
 
   return (
     <Screen>
@@ -78,7 +89,7 @@ export function Catalogo() {
             <h1 className="font-display text-2xl font-semibold leading-[1.2] tracking-[-0.02em]">
               Productos
             </h1>
-            <p className="text-[13px] text-muted">{products.length} productos</p>
+            <p className="text-[13px] text-muted">{status === "ready" ? products.length : 0} productos</p>
           </div>
           <button
             type="button"
@@ -99,8 +110,28 @@ export function Catalogo() {
             Ordenar
           </button>
         </div>
+        {status === "loading" && (
+          <p role="status" className="py-10 text-center text-sm text-muted">
+            Cargando productos…
+          </p>
+        )}
+        {status === "error" && (
+          <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
+            <p className="text-sm text-muted">{error}</p>
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="h-11 cursor-pointer rounded-xl border border-line-strong bg-surface px-4 text-sm font-medium text-ink"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+        {status === "ready" && products.length === 0 && (
+          <p className="py-10 text-center text-sm text-muted">Aún no hay productos.</p>
+        )}
         <div className="grid grid-cols-2 gap-3">
-          {products.map((p) => {
+          {status === "ready" && products.map((p) => {
             const isAdded = added.includes(p.id);
             return (
               <article
@@ -109,21 +140,21 @@ export function Catalogo() {
               >
                 <div
                   role="img"
-                  aria-label={`Imagen de ${p.name}`}
+                  aria-label={`Imagen de ${p.nombre}`}
                   className="flex aspect-square items-center justify-center bg-thumb"
                 >
                   <ImageIcon size={32} className="text-faint" />
                 </div>
                 <div className="flex flex-1 flex-col gap-1 p-3">
                   <h2 className="min-h-[38px] text-sm font-medium leading-[1.35]">
-                    {p.name}
+                    {p.nombre}
                   </h2>
                   <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                    <p className="text-[15px] font-semibold">{p.price}</p>
+                    <p className="text-[15px] font-semibold">{formatMxn(p.precio)}</p>
                     {isAdded ? (
                       <Link
                         href="/carrito"
-                        aria-label={`${p.name} agregado, ver carrito`}
+                        aria-label={`${p.nombre} agregado, ver carrito`}
                         className="flex h-11 w-11 flex-none items-center justify-center rounded-xl border border-accent text-accent"
                       >
                         <svg
@@ -144,7 +175,7 @@ export function Catalogo() {
                       <button
                         type="button"
                         onClick={() => setAdded((prev) => [...prev, p.id])}
-                        aria-label={`Agregar ${p.name} al carrito`}
+                        aria-label={`Agregar ${p.nombre} al carrito`}
                         className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-xl bg-accent text-bg"
                       >
                         <PlusIcon />

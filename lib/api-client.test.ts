@@ -209,3 +209,25 @@ describe("llamadas protegidas", () => {
     });
   });
 });
+
+describe("listaArticulos", () => {
+  it("llama lista_articulos con Bearer y devuelve los Artículos en camelCase", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(
+      json(200, [{ id: 1, nombre: "Taza", descripcion: "Mate", precio: 289 }]),
+    );
+
+    const articulos = await api.listaArticulos();
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("articulos/lista_articulos");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(articulos).toEqual([{ id: 1, nombre: "Taza", descripcion: "Mate", precio: 289 }]);
+  });
+
+  it("propaga el mensaje del servidor cuando falla", async () => {
+    fetchMock.mockReturnValue(json(500, { mensaje: "Fallo interno" }));
+
+    await expect(api.listaArticulos()).rejects.toMatchObject({ status: 500, message: "Fallo interno" });
+  });
+});
