@@ -36,6 +36,8 @@ async function errorMessage(response: Response): Promise<string> {
   return "Error del servidor";
 }
 
+export type Articulo = { id: number; nombre: string; descripcion: string; precio: number };
+
 export function createApiClient({
   fetch: fetchFn = (...args) => globalThis.fetch(...args),
   session = defaultSession,
@@ -84,6 +86,8 @@ export function createApiClient({
         throw new ApiError(0, "Tu cuenta se creó, pero no se pudo iniciar sesión. Inicia sesión desde la pantalla de acceso.");
       }
     },
+
+    listaArticulos: () => call<Articulo[]>("articulos", "lista_articulos"),
 
     async logout(): Promise<void> {
       try {
