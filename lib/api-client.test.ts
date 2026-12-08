@@ -94,6 +94,18 @@ describe("registraUsuario", () => {
   });
 });
 
+describe("registraUsuario con login fallido", () => {
+  it("avisa que la cuenta se creó si el login automático falla", async () => {
+    fetchMock
+      .mockReturnValueOnce(json(200, { mensaje: "OK" }))
+      .mockReturnValueOnce(json(500, { mensaje: "Fallo" }));
+
+    await expect(
+      api.registraUsuario({ email: "a@b.c", password: "x" }),
+    ).rejects.toMatchObject({ message: expect.stringContaining("cuenta se creó") });
+  });
+});
+
 describe("logout", () => {
   it("envía Bearer y borra el token", async () => {
     session.setToken("tok");

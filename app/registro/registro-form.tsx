@@ -37,7 +37,7 @@ export function RegistroForm() {
       );
       router.push("/productos");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "No se pudo leer la foto");
+      setError(e instanceof ApiError ? e.message : "No se pudo completar el registro");
       setBusy(false);
     }
   }

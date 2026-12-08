@@ -78,7 +78,11 @@ export function createApiClient({
 
     async registraUsuario(usuario: Record<string, unknown> & { email: string; password: string }) {
       await call("usuarios", "alta_usuario", usuario);
-      await login(usuario.email, usuario.password);
+      try {
+        await login(usuario.email, usuario.password);
+      } catch {
+        throw new ApiError(0, "Tu cuenta se creó, pero no se pudo iniciar sesión. Inicia sesión desde la pantalla de acceso.");
+      }
     },
 
     async logout(): Promise<void> {
