@@ -57,6 +57,43 @@ describe("login", () => {
   });
 });
 
+describe("registraUsuario", () => {
+  it("envía alta_usuario en snake_case y luego hace login con las mismas credenciales", async () => {
+    fetchMock
+      .mockReturnValueOnce(json(200, { mensaje: "OK" }))
+      .mockReturnValueOnce(json(200, { token: "nuevo" }));
+
+    await api.registraUsuario({
+      email: "ana@correo.com",
+      password: "Secreta123",
+      nombre: "Ana",
+      apellidoPaterno: "Martínez",
+      fechaNacimiento: "2000-05-01",
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/usuarios/alta_usuario");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      apellido_paterno: "Martínez",
+      fecha_nacimiento: "2000-05-01",
+    });
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/usuarios/login");
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
+      email: "ana@correo.com",
+      password: "Secreta123",
+    });
+    expect(session.getToken()).toBe("nuevo");
+  });
+
+  it("no hace login si el alta falla (correo duplicado)", async () => {
+    fetchMock.mockReturnValue(json(400, { mensaje: "El correo ya existe" }));
+
+    await expect(
+      api.registraUsuario({ email: "a@b.c", password: "x" }),
+    ).rejects.toMatchObject({ message: "El correo ya existe" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("logout", () => {
   it("envía Bearer y borra el token", async () => {
     session.setToken("tok");

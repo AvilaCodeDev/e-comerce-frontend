@@ -67,12 +67,18 @@ export function createApiClient({
     return convertKeys(await response.json(), toCamel) as T;
   }
 
+  async function login(email: string, password: string): Promise<void> {
+    const { token } = await call<{ token: string }>("usuarios", "login", { email, password });
+    session.setToken(token);
+  }
+
   return {
     call,
+    login,
 
-    async login(email: string, password: string): Promise<void> {
-      const { token } = await call<{ token: string }>("usuarios", "login", { email, password });
-      session.setToken(token);
+    async registraUsuario(usuario: Record<string, unknown> & { email: string; password: string }) {
+      await call("usuarios", "alta_usuario", usuario);
+      await login(usuario.email, usuario.password);
     },
 
     async logout(): Promise<void> {

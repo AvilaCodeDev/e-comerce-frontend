@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { validatePhoto } from "@/lib/registro";
 import { CameraIcon, UserIcon } from "../_components/icons";
 
-export function PhotoPicker() {
+export function PhotoPicker({ onChange }: { onChange: (file: File | null) => void }) {
   const [photoUrl, setPhotoUrl] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => () => URL.revokeObjectURL(photoUrl), [photoUrl]);
 
   return (
     <div className="flex items-center gap-4">
@@ -35,12 +39,23 @@ export function PhotoPicker() {
           id="reg-photo"
           type="file"
           accept="image/png,image/jpeg"
+          aria-describedby={error ? "reg-photo-error" : undefined}
           onChange={(e) => {
             const f = e.target.files?.[0];
-            if (f) setPhotoUrl(URL.createObjectURL(f));
+            if (!f) return;
+            const problem = validatePhoto(f);
+            setError(problem);
+            setPhotoUrl(problem ? "" : URL.createObjectURL(f));
+            onChange(problem ? null : f);
+            if (problem) e.target.value = "";
           }}
           className="absolute h-px w-px opacity-0"
         />
+        {error && (
+          <p id="reg-photo-error" role="alert" className="text-[13px] text-red-400">
+            {error}
+          </p>
+        )}
       </div>
     </div>
   );
