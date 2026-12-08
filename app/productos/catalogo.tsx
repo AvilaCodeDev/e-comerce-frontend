@@ -7,12 +7,12 @@ import { formatMxn } from "@/lib/moneda";
 import {
   BagIcon,
   Brand,
-  ImageIcon,
   LogoMark,
   PlusIcon,
 } from "../_components/icons";
 import { LogoutButton } from "../_components/logout-button";
 import { Screen } from "../_components/screen";
+import { Portada } from "./portada";
 
 const BASE_CART = 4;
 
@@ -140,13 +140,7 @@ export function Catalogo() {
                 key={p.id}
                 className="flex flex-col overflow-hidden rounded-[14px] border border-line bg-surface"
               >
-                <div
-                  role="img"
-                  aria-label={`Imagen de ${p.nombre}`}
-                  className="flex aspect-square items-center justify-center bg-thumb"
-                >
-                  <ImageIcon size={32} className="text-faint" />
-                </div>
+                <Portada idArticulo={p.id} nombre={p.nombre} />
                 <div className="flex flex-1 flex-col gap-1 p-3">
                   <h2 className="min-h-[38px] text-sm font-medium leading-[1.35]">
                     {p.nombre}

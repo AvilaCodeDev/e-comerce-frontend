@@ -231,3 +231,26 @@ describe("listaArticulos", () => {
     await expect(api.listaArticulos()).rejects.toMatchObject({ status: 500, message: "Fallo interno" });
   });
 });
+
+describe("consultaArticulo", () => {
+  it("llama consulta_articulo con id_articulo y devuelve las fotos en camelCase", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(
+      json(200, {
+        id_articulo: 7,
+        nombre: "Taza",
+        descripcion: "Mate",
+        precio: 289,
+        fotos: [{ id_foto: 3, foto: "iVBORw0KGgo" }],
+      }),
+    );
+
+    const detalle = await api.consultaArticulo(7);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("articulos/consulta_articulo");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(JSON.parse(init.body)).toEqual({ id_articulo: 7 });
+    expect(detalle.fotos).toEqual([{ idFoto: 3, foto: "iVBORw0KGgo" }]);
+  });
+});

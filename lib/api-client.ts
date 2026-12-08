@@ -38,6 +38,11 @@ async function errorMessage(response: Response): Promise<string> {
 
 export type Articulo = { id: number; nombre: string; descripcion: string; precio: number };
 
+export type ArticuloDetalle = Omit<Articulo, "id"> & {
+  idArticulo: number;
+  fotos: { idFoto: number; foto: string }[];
+};
+
 export function createApiClient({
   fetch: fetchFn = (...args) => globalThis.fetch(...args),
   session = defaultSession,
@@ -88,6 +93,9 @@ export function createApiClient({
     },
 
     listaArticulos: () => call<Articulo[]>("articulos", "lista_articulos"),
+
+    consultaArticulo: (idArticulo: number) =>
+      call<ArticuloDetalle>("articulos", "consulta_articulo", { idArticulo }),
 
     async logout(): Promise<void> {
       try {
