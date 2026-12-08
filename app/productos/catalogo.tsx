@@ -89,7 +89,9 @@ export function Catalogo() {
             <h1 className="font-display text-2xl font-semibold leading-[1.2] tracking-[-0.02em]">
               Productos
             </h1>
-            <p className="text-[13px] text-muted">{status === "ready" ? products.length : 0} productos</p>
+            {status === "ready" && (
+              <p className="text-[13px] text-muted">{products.length} productos</p>
+            )}
           </div>
           <button
             type="button"
