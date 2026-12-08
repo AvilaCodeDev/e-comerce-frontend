@@ -31,7 +31,7 @@ export function createSession(getStorage: () => Storage | undefined) {
     },
     clear({ expired = false }: { expired?: boolean } = {}) {
       write(TOKEN_KEY, null);
-      if (expired) write(EXPIRED_KEY, "1");
+      write(EXPIRED_KEY, expired ? "1" : null);
       listeners.forEach((listener) => listener());
     },
     takeExpiredNotice(): boolean {

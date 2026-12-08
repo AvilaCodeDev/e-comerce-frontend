@@ -79,6 +79,16 @@ describe("logout", () => {
     expect(session.getToken()).toBeNull();
   });
 
+  it("no deja aviso de sesión expirada si el servidor responde 401", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(401, { mensaje: "Token ausente o inválido" }));
+
+    await api.logout();
+
+    expect(session.getToken()).toBeNull();
+    expect(session.takeExpiredNotice()).toBe(false);
+  });
+
   it("borra el token aunque la red falle", async () => {
     session.setToken("tok");
     fetchMock.mockRejectedValue(new TypeError("network"));
