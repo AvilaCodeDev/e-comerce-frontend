@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Brand, LogoMark } from "./_components/icons";
-import { Screen, inputClass, primaryButton } from "./_components/screen";
+import { Screen } from "./_components/screen";
+import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Inicio de sesión" };
 
@@ -30,50 +31,7 @@ export default function LoginPage() {
           Bienvenido de nuevo. Ingresa tus datos para continuar.
         </p>
       </div>
-      <form className="mt-8 flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="login-email" className="text-sm font-medium">
-            Correo electrónico
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            placeholder="nombre@correo.com"
-            autoComplete="email"
-            className={inputClass}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor="login-pass" className="text-sm font-medium">
-              Contraseña
-            </label>
-            <a href="#" className="text-[13px] font-medium text-accent underline">
-              ¿Olvidaste tu contraseña?
-            </a>
-          </div>
-          <input
-            id="login-pass"
-            type="password"
-            placeholder="••••••••"
-            autoComplete="current-password"
-            className={inputClass}
-          />
-        </div>
-        <div className="flex min-h-7 items-center gap-[10px]">
-          <input
-            id="login-remember"
-            type="checkbox"
-            className="m-0 h-5 w-5 accent-accent"
-          />
-          <label htmlFor="login-remember" className="text-sm text-soft">
-            Recordarme en este dispositivo
-          </label>
-        </div>
-        <Link href="/productos" className={`mt-2 h-[52px] ${primaryButton}`}>
-          Iniciar sesión
-        </Link>
-      </form>
+      <LoginForm />
       <p className="mt-auto pt-5 text-center text-sm text-muted">
         ¿No tienes cuenta?{" "}
         <Link href="/registro" className="font-semibold text-accent underline">
