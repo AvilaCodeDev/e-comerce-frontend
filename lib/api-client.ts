@@ -38,6 +38,14 @@ async function errorMessage(response: Response): Promise<string> {
 
 export type Articulo = { id: number; nombre: string; descripcion: string; precio: number };
 
+export type AltaArticulo = {
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  cantidad: number;
+  fotos: string[];
+};
+
 export type ArticuloDetalle = Omit<Articulo, "id"> & {
   idArticulo: number;
   fotos: { idFoto: number; foto: string }[];
@@ -101,6 +109,8 @@ export function createApiClient({
         ? call<Articulo[]>("articulos", "busca_articulos", { texto: buscado })
         : call<Articulo[]>("articulos", "lista_articulos");
     },
+
+    altaArticulo: (articulo: AltaArticulo) => call("articulos", "alta_articulo", articulo),
 
     consultaArticulo: (idArticulo: number) =>
       call<ArticuloDetalle>("articulos", "consulta_articulo", { idArticulo }),
