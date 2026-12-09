@@ -78,22 +78,31 @@ export function createApiClient({
   fetch: fetchFn = (...args) => globalThis.fetch(...args),
   session = defaultSession,
 }: { fetch?: typeof fetch; session?: Session } = {}) {
-  async function call<T = unknown>(
-    service: Service,
-    operation: string,
-    body: Record<string, unknown> = {},
-  ): Promise<T> {
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
+  type Request = {
+    method?: "GET" | "POST" | "PUT" | "DELETE";
+    /** En GET y DELETE viaja en la query string; en los demás, como cuerpo JSON. */
+    params?: Record<string, unknown>;
+  };
+
+  async function send<T>(service: Service, operation: string, { method = "POST", params = {} }: Request): Promise<T> {
+    const headers: Record<string, string> = {};
     const token = session.getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
 
+    const converted = convertKeys(params, toSnake) as Record<string, unknown>;
+    const hasBody = method === "POST" || method === "PUT";
+    let url = apiUrl(`${service}/${operation}`);
+    if (hasBody) headers["Content-Type"] = "application/json";
+    else {
+      const query = new URLSearchParams(
+        Object.entries(converted).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)]),
+      ).toString();
+      if (query) url += `?${query}`;
+    }
+
     let response: Response;
     try {
-      response = await fetchFn(apiUrl(`${service}/${operation}`), {
-        method: "POST",
-        headers,
-        body: JSON.stringify(convertKeys(body, toSnake)),
-      });
+      response = await fetchFn(url, { method, headers, ...(hasBody && { body: JSON.stringify(converted) }) });
     } catch {
       throw new ApiError(0, "No se pudo conectar con el servidor");
     }
@@ -105,9 +114,24 @@ export function createApiClient({
     return convertKeys(await response.json(), toCamel) as T;
   }
 
+  function call<T = unknown>(service: Service, operation: string, body: Record<string, unknown> = {}): Promise<T> {
+    return send<T>(service, operation, { params: body });
+  }
+
+  /** Credenciales que las operaciones RF piden en el cuerpo o la query en lugar del encabezado. */
+  function credenciales() {
+    const token = session.getToken();
+    const idUsuario = session.getUserId();
+    if (!token || idUsuario === null) throw new ApiError(401, "Inicia sesión para continuar");
+    return { idUsuario, token };
+  }
+
   async function login(email: string, password: string): Promise<void> {
-    const { token } = await call<{ token: string }>("usuarios", "login", { email, password });
-    session.setToken(token);
+    const { idUsuario, token } = await send<{ idUsuario: number; token: string }>("usuarios", "login", {
+      method: "GET",
+      params: { email, password },
+    });
+    session.setCredentials(token, idUsuario);
   }
 
   return {
@@ -133,7 +157,12 @@ export function createApiClient({
         : call<Articulo[]>("articulos", "lista_articulos");
     },
 
-    altaArticulo: (articulo: AltaArticulo) => call("articulos", "alta_articulo", articulo),
+    altaArticulo: async ({ fotos: [fotografia, ...fotos], ...articulo }: AltaArticulo) =>
+      call("articulos", "alta_articulo", { ...articulo, fotografia, fotos, ...credenciales() }),
+
+    /** Da de baja el Artículo con sus fotos y Existencias; el servidor lo rechaza si está en algún Carrito. */
+    borraArticulo: async (idArticulo: number) =>
+      send("articulos", "borra_articulo", { method: "DELETE", params: { idArticulo, ...credenciales() } }),
 
     /** Reemplaza nombre, descripción y precio; las Existencias no se pueden modificar desde la API. */
     modificaArticulo: (datos: { idArticulo: number; nombre: string; descripcion: string; precio: number }) =>
@@ -154,12 +183,21 @@ export function createApiClient({
 
     quitaDelCarrito: (idArticulo: number) => call("compras", "quita_del_carrito", { idArticulo }),
 
+    /** Vacía el Carrito y devuelve sus cantidades a las Existencias. */
+    vaciaCarrito: async () => send("compras", "elimina_carrito_compra", { method: "DELETE", params: credenciales() }),
+
     /** Todo o nada: si falta Existencia de algún Artículo el servidor rechaza y el Carrito queda igual. */
     finalizaCompra: () => call("compras", "finaliza_compra"),
 
     consultaUsuario: () => call<Perfil>("usuarios", "consulta_usuario"),
 
     modificaUsuario: (datos: ModificaUsuario) => call("usuarios", "modifica_usuario", datos),
+
+    /** Da de baja la cuenta (vacía su Carrito antes) y cierra la sesión local. */
+    async eliminaUsuario(): Promise<void> {
+      await call("usuarios", "elimina_usuario");
+      session.clear();
+    },
 
     /** Reemplaza la foto: cada Usuario tiene a lo más una. */
     modificaFoto: (foto: string) => call("usuarios", "modifica_foto", { foto }),

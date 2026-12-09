@@ -58,6 +58,19 @@ export function Carrito() {
     }
   };
 
+  const clearCart = async () => {
+    if (!window.confirm("¿Vaciar el carrito? Se quitarán todos los artículos.")) return;
+    setActionError("");
+    setPaying(true);
+    try {
+      await api.vaciaCarrito();
+      setItems([]);
+    } catch (e) {
+      setActionError(mensaje(e));
+    }
+    setPaying(false);
+  };
+
   const checkout = async () => {
     setActionError("");
     setPaying(true);
@@ -92,6 +105,16 @@ export function Carrito() {
         <p className="text-sm text-muted">
           {count === 1 ? "1 artículo" : `${count} artículos`}
         </p>
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={() => void clearCart()}
+            disabled={paying}
+            className="h-11 cursor-pointer border-0 bg-transparent px-2 text-sm font-medium text-red-400 disabled:opacity-50"
+          >
+            Vaciar
+          </button>
+        )}
       </header>
       {status === "loading" && (
         <main className="flex flex-1 flex-col p-4">

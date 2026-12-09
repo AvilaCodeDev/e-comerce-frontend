@@ -80,6 +80,20 @@ export function EditaProducto() {
     await changePhotos(async () => api.agregaFoto(idArticulo!, await readBase64(file)));
   }
 
+  async function onDelete() {
+    if (busy || idArticulo === null) return;
+    if (!window.confirm("¿Eliminar este producto? Se borrarán sus fotos y existencias.")) return;
+    setBusy(true);
+    setServerError("");
+    try {
+      await api.borraArticulo(idArticulo);
+      router.push("/productos");
+    } catch (e) {
+      setServerError(mensaje(e));
+      setBusy(false);
+    }
+  }
+
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || idArticulo === null) return;
@@ -249,6 +263,14 @@ export function EditaProducto() {
               className={`h-[52px] w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${primaryButton}`}
             >
               {busy ? "Guardando…" : "Guardar cambios"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void onDelete()}
+              disabled={busy}
+              className="h-11 w-full cursor-pointer rounded-xl border border-line-strong bg-surface text-sm font-medium text-red-400 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Eliminar producto
             </button>
           </div>
         </form>

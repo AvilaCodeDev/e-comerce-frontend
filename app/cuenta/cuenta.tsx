@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api-client";
 import { portadaSrc } from "@/lib/portadas";
@@ -14,6 +15,7 @@ import { primaryButton, Screen } from "../_components/screen";
 const mensaje = (e: unknown) => (e instanceof Error ? e.message : "Error del servidor");
 
 export function Cuenta() {
+  const router = useRouter();
   const [datos, setDatos] = useState<DatosPersonales | null>(null);
   const [email, setEmail] = useState("");
   const [fotoUrl, setFotoUrl] = useState("");
@@ -23,6 +25,8 @@ export function Cuenta() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const load = useCallback(async () => {
     setStatus("loading");
@@ -62,6 +66,19 @@ export function Cuenta() {
       setError(mensaje(e));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function deleteAccount() {
+    if (!window.confirm("¿Eliminar tu cuenta? Se vaciará tu carrito y no podrás recuperarla.")) return;
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await api.eliminaUsuario();
+      router.replace("/");
+    } catch (e) {
+      setDeleteError(mensaje(e));
+      setDeleting(false);
     }
   }
 
@@ -124,7 +141,20 @@ export function Cuenta() {
             </button>
           </form>
         )}
-        <LogoutButton className="mt-auto flex h-12 items-center justify-center rounded-xl border border-line-strong bg-surface text-[15px] font-medium text-ink disabled:opacity-60" />
+        {deleteError && (
+          <p role="alert" className="text-sm text-red-400">
+            {deleteError}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => void deleteAccount()}
+          disabled={deleting}
+          className="mt-auto flex h-12 cursor-pointer items-center justify-center rounded-xl border border-line-strong bg-surface text-[15px] font-medium text-red-400 disabled:opacity-60"
+        >
+          {deleting ? "Eliminando…" : "Eliminar cuenta"}
+        </button>
+        <LogoutButton className="flex flex h-12 items-center justify-center rounded-xl border border-line-strong bg-surface text-[15px] font-medium text-ink disabled:opacity-60" />
       </main>
     </Screen>
   );
