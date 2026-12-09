@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { api, type RenglonCarrito } from "@/lib/api-client";
 import { calculaTotales, quitaUno, totalRenglon } from "@/lib/carrito";
 import { formatMxn as fmt } from "@/lib/moneda";
-import { BagIcon, ChevronLeft, ImageIcon } from "../_components/icons";
+import { BagIcon, ChevronLeft } from "../_components/icons";
+import { Portada } from "../productos/portada";
 import { Screen } from "../_components/screen";
 
 const stepButton =
@@ -151,12 +152,8 @@ export function Carrito() {
                   key={it.idArticulo}
                   className={`flex items-start gap-3 p-4 ${idx === 0 ? "" : "border-t border-line"}`}
                 >
-                  <div
-                    role="img"
-                    aria-label={`Imagen de ${it.nombre}`}
-                    className="flex h-[72px] w-[72px] flex-none items-center justify-center rounded-[10px] bg-thumb"
-                  >
-                    <ImageIcon className="text-faint" />
+                  <div className="h-[72px] w-[72px] flex-none overflow-hidden rounded-[10px]">
+                    <Portada idArticulo={it.idArticulo} nombre={it.nombre} />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <div className="flex items-start gap-2">
