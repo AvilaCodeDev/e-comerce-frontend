@@ -31,7 +31,7 @@ export function Catalogo() {
   const latest = useRef(0);
 
   useEffect(() => {
-    const timer = setTimeout(() => setSearch(query), RETARDO_BUSQUEDA_MS);
+    const timer = setTimeout(() => setSearch(query.trim()), RETARDO_BUSQUEDA_MS);
     return () => clearTimeout(timer);
   }, [query]);
 
@@ -146,7 +146,7 @@ export function Catalogo() {
         )}
         {status === "ready" && products.length === 0 && (
           <p className="py-10 text-center text-sm text-muted">
-            {search.trim() ? "No encontramos productos para tu búsqueda." : "Aún no hay productos."}
+            {search ? "No encontramos productos para tu búsqueda." : "Aún no hay productos."}
           </p>
         )}
         <div className="grid grid-cols-2 gap-3">
