@@ -72,3 +72,10 @@ export function readBase64(file: Blob): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
+/** El servidor guarda la foto sin tipo MIME: PNG se reconoce por su firma, el resto se sirve como JPEG. */
+export function fotoDataUrl(base64: string | null): string {
+  if (!base64) return "";
+  const tipo = base64.startsWith("iVBOR") ? "png" : "jpeg";
+  return `data:image/${tipo};base64,${base64}`;
+}

@@ -5,8 +5,8 @@ import { useState } from "react";
 import { ApiError, api } from "@/lib/api-client";
 import { buildAltaUsuario, readBase64 } from "@/lib/registro";
 import { CamposDatosPersonales, leeDatosPersonales } from "../_components/datos-personales";
+import { PhotoPicker } from "../_components/photo-picker";
 import { inputClass, primaryButton } from "../_components/screen";
-import { PhotoPicker } from "./photo-picker";
 
 const label = "text-sm font-medium";
 

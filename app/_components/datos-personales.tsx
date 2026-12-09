@@ -42,9 +42,7 @@ export function CamposDatosPersonales({
           />
         </div>
         <div className={field}>
-          <label htmlFor={`${prefix}-last2`} className={label}>
-            Apellido materno <span className="font-normal text-muted">(opcional)</span>
-          </label>
+          <label htmlFor={`${prefix}-last2`} className={label}>Apellido materno</label>
           <input
             id={`${prefix}-last2`}
             name="apellidoMaterno"

@@ -437,3 +437,17 @@ describe("modificaUsuario", () => {
     ).rejects.toMatchObject({ status: 400, message: "genero debe ser un solo caracter" });
   });
 });
+
+describe("modificaFoto", () => {
+  it("envía modifica_foto con la foto en Base64", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, { mensaje: "OK" }));
+
+    await api.modificaFoto("AAAA");
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("usuarios/modifica_foto");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(JSON.parse(init.body)).toEqual({ foto: "AAAA" });
+  });
+});

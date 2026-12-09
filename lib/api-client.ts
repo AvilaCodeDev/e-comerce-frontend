@@ -153,6 +153,9 @@ export function createApiClient({
 
     modificaUsuario: (datos: ModificaUsuario) => call("usuarios", "modifica_usuario", datos),
 
+    /** Reemplaza la foto: cada Usuario tiene a lo más una. */
+    modificaFoto: (foto: string) => call("usuarios", "modifica_foto", { foto }),
+
     async logout(): Promise<void> {
       try {
         await call("usuarios", "logout");

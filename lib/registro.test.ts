@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildAltaUsuario, buildModificaUsuario, perfilADatos, validatePhoto } from "./registro";
+import { buildAltaUsuario, buildModificaUsuario, fotoDataUrl, perfilADatos, validatePhoto } from "./registro";
 
 describe("buildAltaUsuario", () => {
   const base = {
@@ -102,5 +102,19 @@ describe("validatePhoto", () => {
 
   it("rechaza más de 5 MB", () => {
     expect(validatePhoto(file("image/png", 5 * 1024 * 1024 + 1))).toMatch(/5 MB/);
+  });
+});
+
+describe("fotoDataUrl", () => {
+  it("sin foto devuelve cadena vacía", () => {
+    expect(fotoDataUrl(null)).toBe("");
+  });
+
+  it("detecta PNG por su firma", () => {
+    expect(fotoDataUrl("iVBORw0KGgo=")).toBe("data:image/png;base64,iVBORw0KGgo=");
+  });
+
+  it("cualquier otra imagen se trata como JPEG", () => {
+    expect(fotoDataUrl("/9j/4AAQ")).toBe("data:image/jpeg;base64,/9j/4AAQ");
   });
 });

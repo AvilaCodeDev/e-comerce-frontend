@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api-client";
-import { buildModificaUsuario, perfilADatos, type DatosPersonales } from "@/lib/registro";
+import { buildModificaUsuario, fotoDataUrl, perfilADatos, readBase64, type DatosPersonales } from "@/lib/registro";
 import { CamposDatosPersonales, leeDatosPersonales } from "../_components/datos-personales";
 import { ChevronLeft } from "../_components/icons";
 import { LogoutButton } from "../_components/logout-button";
+import { PhotoPicker } from "../_components/photo-picker";
 import { primaryButton, Screen } from "../_components/screen";
 
 const mensaje = (e: unknown) => (e instanceof Error ? e.message : "Error del servidor");
@@ -14,6 +15,8 @@ const mensaje = (e: unknown) => (e instanceof Error ? e.message : "Error del ser
 export function Cuenta() {
   const [datos, setDatos] = useState<DatosPersonales | null>(null);
   const [email, setEmail] = useState("");
+  const [fotoUrl, setFotoUrl] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -25,6 +28,7 @@ export function Cuenta() {
     try {
       const perfil = await api.consultaUsuario();
       setEmail(perfil.email);
+      setFotoUrl(fotoDataUrl(perfil.foto));
       setDatos(perfilADatos(perfil));
       setStatus("ready");
     } catch (e) {
@@ -48,6 +52,10 @@ export function Cuenta() {
     try {
       await api.modificaUsuario(buildModificaUsuario(nuevos));
       setDatos(nuevos);
+      if (photo) {
+        await api.modificaFoto(await readBase64(photo));
+        setPhoto(null);
+      }
       setSaved(true);
     } catch (e) {
       setError(mensaje(e));
@@ -94,6 +102,7 @@ export function Cuenta() {
               <span className="text-sm font-medium">Correo electrónico</span>
               <span className="text-[15px] text-muted">{email}</span>
             </div>
+            <PhotoPicker onChange={setPhoto} initialUrl={fotoUrl} optional={false} />
             <CamposDatosPersonales prefix="cta" defaults={datos} />
             {error && (
               <p role="alert" className="text-sm text-red-400">
