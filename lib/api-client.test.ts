@@ -305,3 +305,43 @@ describe("altaArticulo", () => {
     await expect(api.altaArticulo({ nombre: "x", descripcion: "y", precio: 1, cantidad: 1, fotos: ["A"] })).rejects.toMatchObject({ status: 400, message: "Precio inválido" });
   });
 });
+
+describe("verCarrito", () => {
+  it("envía ver_carrito con Bearer y devuelve los renglones en camelCase", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(
+      json(200, { articulos: [{ id_articulo: 3, nombre: "Taza", precio: 10, cantidad: 2 }] }),
+    );
+
+    const carrito = await api.verCarrito();
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("compras/ver_carrito");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(carrito).toEqual([{ idArticulo: 3, nombre: "Taza", precio: 10, cantidad: 2 }]);
+  });
+});
+
+describe("agregaAlCarrito", () => {
+  it("envía agrega_al_carrito con la cantidad indicada", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, { mensaje: "OK" }));
+
+    await api.agregaAlCarrito(7);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("compras/agrega_al_carrito");
+    expect(JSON.parse(init.body)).toEqual({ id_articulo: 7, cantidad: 1 });
+  });
+
+  it("propaga el mensaje del servidor cuando excede las Existencias", async () => {
+    fetchMock.mockReturnValue(
+      json(400, { mensaje: "La cantidad solicitada excede las Existencias disponibles (1)" }),
+    );
+
+    await expect(api.agregaAlCarrito(7)).rejects.toMatchObject({
+      status: 400,
+      message: "La cantidad solicitada excede las Existencias disponibles (1)",
+    });
+  });
+});

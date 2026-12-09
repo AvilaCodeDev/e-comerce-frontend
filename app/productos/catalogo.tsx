@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, type Articulo } from "@/lib/api-client";
+import { api, type Articulo, type RenglonCarrito } from "@/lib/api-client";
 import { formatMxn } from "@/lib/moneda";
 import {
   BagIcon,
@@ -14,15 +14,16 @@ import { LogoutButton } from "../_components/logout-button";
 import { Screen } from "../_components/screen";
 import { Portada } from "./portada";
 
-const BASE_CART = 4;
 const RETARDO_BUSQUEDA_MS = 300;
 
 const navItem =
   "flex min-h-14 flex-col items-center justify-center gap-1 text-xs";
 
 export function Catalogo() {
-  const [added, setAdded] = useState<number[]>([]);
-  const cartCount = BASE_CART + added.length;
+  const [cart, setCart] = useState<RenglonCarrito[]>([]);
+  const [adding, setAdding] = useState<number[]>([]);
+  const [cartError, setCartError] = useState("");
+  const cartCount = cart.reduce((sum, r) => sum + r.cantidad, 0);
   const [products, setProducts] = useState<Articulo[]>([]);
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
   const [error, setError] = useState("");
@@ -55,6 +56,28 @@ export function Catalogo() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
+
+  useEffect(() => {
+    api
+      .verCarrito()
+      .then(setCart)
+      .catch(() => {
+        // Sin Carrito legible el catálogo sigue usable; los ✓ aparecen tras el siguiente agregado.
+      });
+  }, []);
+
+  const addToCart = async (id: number) => {
+    setCartError("");
+    setAdding((prev) => [...prev, id]);
+    try {
+      await api.agregaAlCarrito(id);
+      setCart(await api.verCarrito());
+    } catch (e) {
+      setCartError(e instanceof Error ? e.message : "Error del servidor");
+    } finally {
+      setAdding((prev) => prev.filter((x) => x !== id));
+    }
+  };
 
   return (
     <Screen>
@@ -127,6 +150,11 @@ export function Catalogo() {
             Ordenar
           </button>
         </div>
+        {cartError && (
+          <p role="alert" className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink">
+            {cartError}
+          </p>
+        )}
         {status === "loading" && (
           <p role="status" className="py-10 text-center text-sm text-muted">
             Cargando productos…
@@ -151,7 +179,7 @@ export function Catalogo() {
         )}
         <div className="grid grid-cols-2 gap-3">
           {status === "ready" && products.map((p) => {
-            const isAdded = added.includes(p.id);
+            const isAdded = cart.some((r) => r.idArticulo === p.id);
             return (
               <article
                 key={p.id}
@@ -187,9 +215,10 @@ export function Catalogo() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setAdded((prev) => [...prev, p.id])}
+                        onClick={() => void addToCart(p.id)}
+                        disabled={adding.includes(p.id)}
                         aria-label={`Agregar ${p.nombre} al carrito`}
-                        className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-xl bg-accent text-bg"
+                        className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-xl bg-accent text-bg disabled:opacity-50"
                       >
                         <PlusIcon />
                       </button>

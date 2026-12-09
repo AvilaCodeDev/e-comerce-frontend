@@ -51,6 +51,8 @@ export type ArticuloDetalle = Omit<Articulo, "id"> & {
   fotos: { idFoto: number; foto: string }[];
 };
 
+export type RenglonCarrito = { idArticulo: number; nombre: string; precio: number; cantidad: number };
+
 export function createApiClient({
   fetch: fetchFn = (...args) => globalThis.fetch(...args),
   session = defaultSession,
@@ -114,6 +116,12 @@ export function createApiClient({
 
     consultaArticulo: (idArticulo: number) =>
       call<ArticuloDetalle>("articulos", "consulta_articulo", { idArticulo }),
+
+    verCarrito: async () =>
+      (await call<{ articulos: RenglonCarrito[] }>("compras", "ver_carrito")).articulos,
+
+    agregaAlCarrito: (idArticulo: number, cantidad = 1) =>
+      call("compras", "agrega_al_carrito", { idArticulo, cantidad }),
 
     async logout(): Promise<void> {
       try {
