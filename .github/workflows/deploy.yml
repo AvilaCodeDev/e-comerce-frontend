@@ -31,4 +31,3 @@ jobs:
           --account-key "${{ secrets.AZURE_STORAGE_KEY }}"
           --destination t92016630426rca
           --source out
-          --overwrite true
