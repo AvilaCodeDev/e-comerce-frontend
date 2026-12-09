@@ -1,33 +1,57 @@
+import type { Perfil } from "./api-client";
+
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
-export function splitApellidos(apellidos: string): {
-  apellidoPaterno: string;
-  apellidoMaterno?: string;
-} {
-  const [apellidoPaterno = "", ...resto] = apellidos.trim().split(/\s+/);
-  return resto.length ? { apellidoPaterno, apellidoMaterno: resto.join(" ") } : { apellidoPaterno };
-}
-
-export type RegistroForm = {
+/** Valores de los campos de datos personales tal como los captura un formulario. */
+export type DatosPersonales = {
   nombre: string;
-  apellidos: string;
-  email: string;
-  telefono: string;
+  apellidoPaterno: string;
+  apellidoMaterno: string;
   fechaNacimiento: string;
+  telefono: string;
+  genero: string;
+};
+
+export type RegistroForm = DatosPersonales & {
+  email: string;
   password: string;
   foto?: string;
 };
 
+/** Cuerpo común de alta y modificación: los opcionales vacíos no se envían. */
+function cuerpoDatosPersonales(d: DatosPersonales) {
+  const telefono = d.telefono.replace(/\D/g, "");
+  const apellidoMaterno = d.apellidoMaterno.trim();
+  return {
+    nombre: d.nombre,
+    apellidoPaterno: d.apellidoPaterno,
+    ...(apellidoMaterno && { apellidoMaterno }),
+    fechaNacimiento: d.fechaNacimiento,
+    ...(telefono && { telefono: Number(telefono) }),
+    ...(d.genero && { genero: d.genero }),
+  };
+}
+
 export function buildAltaUsuario(form: RegistroForm) {
-  const telefono = form.telefono.replace(/\D/g, "");
   return {
     email: form.email,
     password: form.password,
-    nombre: form.nombre,
-    ...splitApellidos(form.apellidos),
-    fechaNacimiento: form.fechaNacimiento,
-    ...(telefono && { telefono: Number(telefono) }),
+    ...cuerpoDatosPersonales(form),
     ...(form.foto && { foto: form.foto }),
+  };
+}
+
+export const buildModificaUsuario = cuerpoDatosPersonales;
+
+/** Perfil del servidor (con nulos) a valores de formulario (siempre texto). */
+export function perfilADatos(perfil: Perfil): DatosPersonales {
+  return {
+    nombre: perfil.nombre,
+    apellidoPaterno: perfil.apellidoPaterno,
+    apellidoMaterno: perfil.apellidoMaterno ?? "",
+    fechaNacimiento: perfil.fechaNacimiento,
+    telefono: perfil.telefono == null ? "" : String(perfil.telefono),
+    genero: perfil.genero ?? "",
   };
 }
 

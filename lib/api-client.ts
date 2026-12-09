@@ -53,6 +53,27 @@ export type ArticuloDetalle = Omit<Articulo, "id"> & {
 
 export type RenglonCarrito = { idArticulo: number; nombre: string; precio: number; cantidad: number };
 
+export type Perfil = {
+  email: string;
+  nombre: string;
+  apellidoPaterno: string;
+  apellidoMaterno: string | null;
+  fechaNacimiento: string;
+  telefono: number | null;
+  genero: string | null;
+  foto: string | null;
+};
+
+/** Datos editables del perfil: `modifica_usuario` los reemplaza, lo omitido queda vacío. */
+export type ModificaUsuario = {
+  nombre: string;
+  apellidoPaterno: string;
+  apellidoMaterno?: string;
+  fechaNacimiento: string;
+  telefono?: number;
+  genero?: string;
+};
+
 export function createApiClient({
   fetch: fetchFn = (...args) => globalThis.fetch(...args),
   session = defaultSession,
@@ -127,6 +148,10 @@ export function createApiClient({
 
     /** Todo o nada: si falta Existencia de algún Artículo el servidor rechaza y el Carrito queda igual. */
     finalizaCompra: () => call("compras", "finaliza_compra"),
+
+    consultaUsuario: () => call<Perfil>("usuarios", "consulta_usuario"),
+
+    modificaUsuario: (datos: ModificaUsuario) => call("usuarios", "modifica_usuario", datos),
 
     async logout(): Promise<void> {
       try {

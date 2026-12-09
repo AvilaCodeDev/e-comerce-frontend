@@ -9,8 +9,8 @@ import {
   Brand,
   LogoMark,
   PlusIcon,
+  UserIcon,
 } from "../_components/icons";
-import { LogoutButton } from "../_components/logout-button";
 import { Screen } from "../_components/screen";
 import { Portada } from "./portada";
 
@@ -284,7 +284,10 @@ export function Catalogo() {
           </svg>
           Agregar
         </Link>
-        <LogoutButton className={`${navItem} font-medium text-muted`} />
+        <Link href="/cuenta" className={`${navItem} font-medium text-muted`}>
+          <UserIcon />
+          Cuenta
+        </Link>
       </nav>
     </Screen>
   );

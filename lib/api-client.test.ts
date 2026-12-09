@@ -381,3 +381,59 @@ describe("finalizaCompra", () => {
     });
   });
 });
+
+describe("consultaUsuario", () => {
+  it("envía consulta_usuario con Bearer y devuelve el perfil en camelCase", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(
+      json(200, {
+        email: "ana@correo.com",
+        nombre: "Ana",
+        apellido_paterno: "Martínez",
+        apellido_materno: null,
+        fecha_nacimiento: "2000-05-01",
+        telefono: 5512345678,
+        genero: "F",
+        foto: null,
+      }),
+    );
+
+    const perfil = await api.consultaUsuario();
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("usuarios/consulta_usuario");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(perfil).toMatchObject({ apellidoPaterno: "Martínez", fechaNacimiento: "2000-05-01", genero: "F" });
+  });
+});
+
+describe("modificaUsuario", () => {
+  it("envía modifica_usuario con los datos en snake_case", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, { mensaje: "OK" }));
+
+    await api.modificaUsuario({
+      nombre: "Ana",
+      apellidoPaterno: "Martínez",
+      fechaNacimiento: "2000-05-01",
+      genero: "F",
+    });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("usuarios/modifica_usuario");
+    expect(JSON.parse(init.body)).toEqual({
+      nombre: "Ana",
+      apellido_paterno: "Martínez",
+      fecha_nacimiento: "2000-05-01",
+      genero: "F",
+    });
+  });
+
+  it("propaga el mensaje del servidor", async () => {
+    fetchMock.mockReturnValue(json(400, { mensaje: "genero debe ser un solo caracter" }));
+
+    await expect(
+      api.modificaUsuario({ nombre: "A", apellidoPaterno: "B", fechaNacimiento: "2000-01-01", genero: "Fem" }),
+    ).rejects.toMatchObject({ status: 400, message: "genero debe ser un solo caracter" });
+  });
+});

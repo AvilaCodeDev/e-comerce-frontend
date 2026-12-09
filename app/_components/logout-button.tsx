@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api-client";
-import { UserIcon } from "./icons";
 
 export function LogoutButton({ className }: { className: string }) {
   const router = useRouter();
@@ -17,8 +16,7 @@ export function LogoutButton({ className }: { className: string }) {
 
   return (
     <button type="button" onClick={logout} disabled={busy} className={`cursor-pointer ${className}`}>
-      <UserIcon />
-      Cuenta
+      Cerrar sesión
     </button>
   );
 }

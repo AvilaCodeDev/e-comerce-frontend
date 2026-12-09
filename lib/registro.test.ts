@@ -1,27 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildAltaUsuario, splitApellidos, validatePhoto } from "./registro";
-
-describe("splitApellidos", () => {
-  it("una palabra: solo paterno", () => {
-    expect(splitApellidos("Martínez")).toEqual({ apellidoPaterno: "Martínez" });
-  });
-
-  it("primera palabra paterno, el resto materno", () => {
-    expect(splitApellidos("Martínez López")).toEqual({
-      apellidoPaterno: "Martínez",
-      apellidoMaterno: "López",
-    });
-    expect(splitApellidos("  de la   Cruz Ruiz ")).toEqual({
-      apellidoPaterno: "de",
-      apellidoMaterno: "la Cruz Ruiz",
-    });
-  });
-});
+import { buildAltaUsuario, buildModificaUsuario, perfilADatos, validatePhoto } from "./registro";
 
 describe("buildAltaUsuario", () => {
   const base = {
     nombre: "Ana",
-    apellidos: "Martínez López",
+    apellidoPaterno: "Martínez",
+    apellidoMaterno: "López",
+    genero: "F",
     email: "ana@correo.com",
     telefono: "55 1234 5678",
     fechaNacimiento: "2000-05-01",
@@ -36,6 +21,7 @@ describe("buildAltaUsuario", () => {
       nombre: "Ana",
       apellidoPaterno: "Martínez",
       apellidoMaterno: "López",
+      genero: "F",
       fechaNacimiento: "2000-05-01",
       telefono: 5512345678,
       foto: "AAAA",
@@ -43,10 +29,62 @@ describe("buildAltaUsuario", () => {
   });
 
   it("omite los opcionales vacíos", () => {
-    const body = buildAltaUsuario({ ...base, apellidos: "Martínez", telefono: "", foto: undefined });
+    const body = buildAltaUsuario({
+      ...base,
+      apellidoMaterno: " ",
+      genero: "",
+      telefono: "",
+      foto: undefined,
+    });
     expect(body).not.toHaveProperty("apellidoMaterno");
+    expect(body).not.toHaveProperty("genero");
     expect(body).not.toHaveProperty("telefono");
     expect(body).not.toHaveProperty("foto");
+  });
+});
+
+describe("buildModificaUsuario", () => {
+  const datos = {
+    nombre: "Ana",
+    apellidoPaterno: "Martínez",
+    apellidoMaterno: "",
+    genero: "M",
+    telefono: "55 1234 5678",
+    fechaNacimiento: "2000-05-01",
+  };
+
+  it("envía solo los datos editables del perfil", () => {
+    expect(buildModificaUsuario(datos)).toEqual({
+      nombre: "Ana",
+      apellidoPaterno: "Martínez",
+      genero: "M",
+      fechaNacimiento: "2000-05-01",
+      telefono: 5512345678,
+    });
+  });
+});
+
+describe("perfilADatos", () => {
+  it("convierte el perfil del servidor en valores de formulario", () => {
+    expect(
+      perfilADatos({
+        email: "ana@correo.com",
+        nombre: "Ana",
+        apellidoPaterno: "Martínez",
+        apellidoMaterno: null,
+        fechaNacimiento: "2000-05-01",
+        telefono: 5512345678,
+        genero: null,
+        foto: null,
+      }),
+    ).toEqual({
+      nombre: "Ana",
+      apellidoPaterno: "Martínez",
+      apellidoMaterno: "",
+      fechaNacimiento: "2000-05-01",
+      telefono: "5512345678",
+      genero: "",
+    });
   });
 });
 
