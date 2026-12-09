@@ -66,12 +66,22 @@ export function Catalogo() {
       });
   }, []);
 
-  const addToCart = async (id: number) => {
+  const addToCart = async (product: Articulo) => {
+    const id = product.id;
     setCartError("");
     setAdding((prev) => [...prev, id]);
     try {
       await api.agregaAlCarrito(id);
-      setCart(await api.verCarrito());
+      try {
+        setCart(await api.verCarrito());
+      } catch {
+        // El agregado ya se hizo: se refleja localmente en vez de mostrar un error falso.
+        setCart((prev) =>
+          prev.some((r) => r.idArticulo === id)
+            ? prev.map((r) => (r.idArticulo === id ? { ...r, cantidad: r.cantidad + 1 } : r))
+            : [...prev, { idArticulo: id, nombre: product.nombre, precio: product.precio, cantidad: 1 }],
+        );
+      }
     } catch (e) {
       setCartError(e instanceof Error ? e.message : "Error del servidor");
     } finally {
@@ -215,7 +225,7 @@ export function Catalogo() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => void addToCart(p.id)}
+                        onClick={() => void addToCart(p)}
                         disabled={adding.includes(p.id)}
                         aria-label={`Agregar ${p.nombre} al carrito`}
                         className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-xl bg-accent text-bg disabled:opacity-50"
