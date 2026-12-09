@@ -345,3 +345,16 @@ describe("agregaAlCarrito", () => {
     });
   });
 });
+
+describe("quitaDelCarrito", () => {
+  it("envía quita_del_carrito con el id del Artículo", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, { mensaje: "OK" }));
+
+    await api.quitaDelCarrito(7);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("compras/quita_del_carrito");
+    expect(JSON.parse(init.body)).toEqual({ id_articulo: 7 });
+  });
+});

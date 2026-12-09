@@ -1,38 +1,62 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { api, type RenglonCarrito } from "@/lib/api-client";
+import { calculaTotales, quitaUno, totalRenglon } from "@/lib/carrito";
+import { formatMxn as fmt } from "@/lib/moneda";
 import { BagIcon, ChevronLeft, ImageIcon } from "../_components/icons";
 import { Screen } from "../_components/screen";
 
-type Item = { id: number; name: string; unit: number; qty: number };
-
-const initialItems: Item[] = [
-  { id: 2, name: "Audífonos inalámbricos", unit: 1499, qty: 1 },
-  { id: 1, name: "Taza de cerámica mate", unit: 289, qty: 2 },
-  { id: 8, name: "Botella térmica 750 ml", unit: 459, qty: 1 },
-];
-
-const fmt = (n: number) =>
-  "$" +
-  n.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
 const stepButton =
-  "flex h-[42px] w-11 cursor-pointer items-center justify-center border-0 bg-transparent text-ink";
+  "flex h-[42px] w-11 cursor-pointer items-center justify-center border-0 bg-transparent text-ink disabled:opacity-50";
+
+const mensaje = (e: unknown) => (e instanceof Error ? e.message : "Error del servidor");
 
 export function Carrito() {
-  const [items, setItems] = useState(initialItems);
+  const [items, setItems] = useState<RenglonCarrito[]>([]);
+  const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState<number[]>([]);
+  const [actionError, setActionError] = useState("");
 
-  const setQty = (id: number, qty: number) =>
-    setItems((prev) =>
-      qty <= 0
-        ? prev.filter((i) => i.id !== id)
-        : prev.map((i) => (i.id === id ? { ...i, qty } : i)),
-    );
+  const load = useCallback(async () => {
+    setStatus("loading");
+    try {
+      setItems(await api.verCarrito());
+      setStatus("ready");
+    } catch (e) {
+      setError(mensaje(e));
+      setStatus("error");
+    }
+  }, []);
 
-  const count = items.reduce((s, i) => s + i.qty, 0);
-  const subtotal = items.reduce((s, i) => s + i.qty * i.unit, 0);
-  const iva = subtotal - subtotal / 1.16;
+  useEffect(() => {
+    // Carga inicial del Carrito del Usuario.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  /** Aplica el cambio y siempre vuelve a leer el Carrito, también si el cambio falló a medias. */
+  const change = async (id: number, action: () => Promise<unknown>) => {
+    setActionError("");
+    setBusy((prev) => [...prev, id]);
+    try {
+      await action();
+    } catch (e) {
+      setActionError(mensaje(e));
+    }
+    try {
+      setItems(await api.verCarrito());
+    } catch (e) {
+      setError(mensaje(e));
+      setStatus("error");
+    } finally {
+      setBusy((prev) => prev.filter((x) => x !== id));
+    }
+  };
+
+  const { articulos: count, subtotal, total, iva } = calculaTotales(items);
 
   return (
     <Screen>
@@ -51,18 +75,44 @@ export function Carrito() {
           {count === 1 ? "1 artículo" : `${count} artículos`}
         </p>
       </header>
-      {items.length > 0 ? (
+      {status === "loading" && (
+        <main className="flex flex-1 flex-col p-4">
+          <p role="status" className="py-10 text-center text-sm text-muted">
+            Cargando carrito…
+          </p>
+        </main>
+      )}
+      {status === "error" && (
+        <main className="flex flex-1 flex-col p-4">
+          <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
+            <p className="text-sm text-muted">{error}</p>
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="h-11 cursor-pointer rounded-xl border border-line-strong bg-surface px-4 text-sm font-medium text-ink"
+            >
+              Reintentar
+            </button>
+          </div>
+        </main>
+      )}
+      {status === "ready" && items.length > 0 && (
         <>
           <main className="flex flex-1 flex-col gap-3 p-4">
+            {actionError && (
+              <p role="alert" className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink">
+                {actionError}
+              </p>
+            )}
             <ul className="rounded-[14px] border border-line bg-surface">
               {items.map((it, idx) => (
                 <li
-                  key={it.id}
+                  key={it.idArticulo}
                   className={`flex items-start gap-3 p-4 ${idx === 0 ? "" : "border-t border-line"}`}
                 >
                   <div
                     role="img"
-                    aria-label={`Imagen de ${it.name}`}
+                    aria-label={`Imagen de ${it.nombre}`}
                     className="flex h-[72px] w-[72px] flex-none items-center justify-center rounded-[10px] bg-thumb"
                   >
                     <ImageIcon className="text-faint" />
@@ -70,13 +120,14 @@ export function Carrito() {
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <div className="flex items-start gap-2">
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <p className="text-[15px] font-medium leading-[1.35]">{it.name}</p>
+                        <p className="text-[15px] font-medium leading-[1.35]">{it.nombre}</p>
                       </div>
                       <button
                         type="button"
-                        onClick={() => setQty(it.id, 0)}
-                        aria-label={`Eliminar ${it.name}`}
-                        className="-mr-2.5 -mt-2.5 flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent text-muted"
+                        onClick={() => void change(it.idArticulo, () => api.quitaDelCarrito(it.idArticulo))}
+                        disabled={busy.includes(it.idArticulo)}
+                        aria-label={`Eliminar ${it.nombre}`}
+                        className="-mr-2.5 -mt-2.5 flex h-11 w-11 flex-none cursor-pointer disabled:opacity-50 items-center justify-center rounded-xl border-0 bg-transparent text-muted"
                       >
                         <svg
                           width="18"
@@ -96,16 +147,17 @@ export function Carrito() {
                         </svg>
                       </button>
                     </div>
-                    <p className="text-[13px] text-muted">{fmt(it.unit)} c/u</p>
+                    <p className="text-[13px] text-muted">{fmt(it.precio)} c/u</p>
                     <div className="mt-1.5 flex items-center justify-between gap-2">
                       <div
                         role="group"
-                        aria-label={`Cantidad de ${it.name}`}
+                        aria-label={`Cantidad de ${it.nombre}`}
                         className="flex items-center rounded-xl border border-line-strong bg-field"
                       >
                         <button
                           type="button"
-                          onClick={() => setQty(it.id, it.qty - 1)}
+                          onClick={() => void change(it.idArticulo, () => quitaUno(api, it))}
+                          disabled={busy.includes(it.idArticulo)}
                           aria-label="Quitar uno"
                           className={stepButton}
                         >
@@ -114,11 +166,12 @@ export function Carrito() {
                           </svg>
                         </button>
                         <span aria-live="polite" className="min-w-6 text-center text-[15px] font-semibold">
-                          {it.qty}
+                          {it.cantidad}
                         </span>
                         <button
                           type="button"
-                          onClick={() => setQty(it.id, it.qty + 1)}
+                          onClick={() => void change(it.idArticulo, () => api.agregaAlCarrito(it.idArticulo, 1))}
+                          disabled={busy.includes(it.idArticulo)}
                           aria-label="Agregar uno"
                           className={stepButton}
                         >
@@ -127,7 +180,7 @@ export function Carrito() {
                           </svg>
                         </button>
                       </div>
-                      <p className="text-base font-semibold">{fmt(it.unit * it.qty)}</p>
+                      <p className="text-base font-semibold">{fmt(totalRenglon(it))}</p>
                     </div>
                   </div>
                 </li>
@@ -159,7 +212,7 @@ export function Carrito() {
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-base font-semibold">Total</span>
                 <span className="font-display text-2xl font-semibold tracking-[-0.01em]">
-                  {fmt(subtotal)}
+                  {fmt(total)}
                 </span>
               </div>
               <p className="text-right text-[13px] text-muted">Incluye IVA de {fmt(iva)}</p>
@@ -168,7 +221,7 @@ export function Carrito() {
           <div className="sticky bottom-0 flex items-center gap-4 border-t border-line bg-nav px-4 py-3">
             <div className="flex flex-col gap-0.5">
               <span className="text-xs text-muted">Total</span>
-              <span className="text-lg font-semibold">{fmt(subtotal)}</span>
+              <span className="text-lg font-semibold">{fmt(total)}</span>
             </div>
             <button
               type="button"
@@ -178,7 +231,8 @@ export function Carrito() {
             </button>
           </div>
         </>
-      ) : (
+      )}
+      {status === "ready" && items.length === 0 && (
         <main className="flex flex-1 flex-col p-4">
           <div className="flex flex-col items-center gap-3 rounded-[14px] border border-line bg-surface px-6 py-12 text-center">
             <BagIcon size={40} strokeWidth={1.5} className="text-muted" />

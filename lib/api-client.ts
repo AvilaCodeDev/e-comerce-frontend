@@ -123,6 +123,8 @@ export function createApiClient({
     agregaAlCarrito: (idArticulo: number, cantidad = 1) =>
       call("compras", "agrega_al_carrito", { idArticulo, cantidad }),
 
+    quitaDelCarrito: (idArticulo: number) => call("compras", "quita_del_carrito", { idArticulo }),
+
     async logout(): Promise<void> {
       try {
         await call("usuarios", "logout");
