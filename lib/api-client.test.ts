@@ -302,6 +302,6 @@ describe("altaArticulo", () => {
   it("propaga el mensaje del servidor", async () => {
     fetchMock.mockReturnValue(json(400, { mensaje: "Precio inválido" }));
 
-    await expect(api.altaArticulo({})).rejects.toMatchObject({ status: 400, message: "Precio inválido" });
+    await expect(api.altaArticulo({ nombre: "x", descripcion: "y", precio: 1, cantidad: 1, fotos: ["A"] })).rejects.toMatchObject({ status: 400, message: "Precio inválido" });
   });
 });

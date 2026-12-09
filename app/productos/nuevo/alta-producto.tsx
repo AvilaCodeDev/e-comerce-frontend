@@ -56,7 +56,7 @@ export function AltaProducto() {
 
   return (
     <Screen>
-      <form id="alta-articulo" onSubmit={onSubmit} noValidate className="flex flex-1 flex-col">
+      <form onSubmit={onSubmit} noValidate className="flex flex-1 flex-col">
       <header className="grid h-16 grid-cols-[88px_1fr_88px] items-center border-b border-line px-2">
         <Link
           href="/productos"
