@@ -451,3 +451,40 @@ describe("modificaFoto", () => {
     expect(JSON.parse(init.body)).toEqual({ foto: "AAAA" });
   });
 });
+
+describe("modificaArticulo", () => {
+  it("envía modifica_articulo con el id y los datos en snake_case", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, { mensaje: "OK" }));
+
+    await api.modificaArticulo({ idArticulo: 7, nombre: "Taza", descripcion: "Mate", precio: 10.5 });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("articulos/modifica_articulo");
+    expect(JSON.parse(init.body)).toEqual({ id_articulo: 7, nombre: "Taza", descripcion: "Mate", precio: 10.5 });
+  });
+});
+
+describe("agregaFoto y quitaFoto", () => {
+  it("agrega_foto envía el id del Artículo y la foto en Base64", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, { mensaje: "OK" }));
+
+    await api.agregaFoto(7, "AAAA");
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("articulos/agrega_foto");
+    expect(JSON.parse(init.body)).toEqual({ id_articulo: 7, foto: "AAAA" });
+  });
+
+  it("quita_foto envía el id del Artículo y el de la foto", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, { mensaje: "OK" }));
+
+    await api.quitaFoto(7, 3);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("articulos/quita_foto");
+    expect(JSON.parse(init.body)).toEqual({ id_articulo: 7, id_foto: 3 });
+  });
+});

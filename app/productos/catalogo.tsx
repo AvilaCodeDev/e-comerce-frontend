@@ -195,7 +195,19 @@ export function Catalogo() {
                 key={p.idArticulo}
                 className="flex flex-col overflow-hidden rounded-[14px] border border-line bg-surface"
               >
-                <Portada idArticulo={p.idArticulo} nombre={p.nombre} />
+                <div className="relative">
+                  <Portada idArticulo={p.idArticulo} nombre={p.nombre} />
+                  <Link
+                    href={`/productos/editar?id=${p.idArticulo}`}
+                    aria-label={`Editar ${p.nombre}`}
+                    className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-bg/[0.88] text-ink"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+                      <path d="m13.5 6.5 4 4" />
+                    </svg>
+                  </Link>
+                </div>
                 <div className="flex flex-1 flex-col gap-1 p-3">
                   <h2 className="min-h-[38px] text-sm font-medium leading-[1.35]">
                     {p.nombre}
@@ -242,7 +254,7 @@ export function Catalogo() {
       </main>
       <nav
         aria-label="Principal"
-        className="sticky bottom-0 grid grid-cols-3 border-t border-line bg-nav px-2 pb-2.5 pt-1.5"
+        className="barra-inferior sticky bottom-0 grid grid-cols-3 border-t border-line bg-nav px-2 pb-2.5 pt-1.5"
       >
         <Link
           href="/productos"

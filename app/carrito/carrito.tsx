@@ -236,7 +236,7 @@ export function Carrito() {
               <p className="text-right text-[13px] text-muted">Incluye IVA de {fmt(iva)}</p>
             </section>
           </main>
-          <div className="sticky bottom-0 flex items-center gap-4 border-t border-line bg-nav px-4 py-3">
+          <div className="barra-inferior sticky bottom-0 flex items-center gap-4 border-t border-line bg-nav px-4 py-3">
             <div className="flex flex-col gap-0.5">
               <span className="text-xs text-muted">Total</span>
               <span className="text-lg font-semibold">{fmt(total)}</span>

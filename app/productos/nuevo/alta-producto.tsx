@@ -218,7 +218,7 @@ export function AltaProducto() {
           </div>
         </section>
       </main>
-      <div className="sticky bottom-0 flex flex-col gap-2 border-t border-line bg-nav px-4 py-3">
+      <div className="barra-inferior sticky bottom-0 flex flex-col gap-2 border-t border-line bg-nav px-4 py-3">
         {serverError && <p role="alert" className={errorText}>{serverError}</p>}
         <button
           type="submit"

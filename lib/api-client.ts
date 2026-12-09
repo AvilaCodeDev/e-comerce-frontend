@@ -135,6 +135,14 @@ export function createApiClient({
 
     altaArticulo: (articulo: AltaArticulo) => call("articulos", "alta_articulo", articulo),
 
+    /** Reemplaza nombre, descripción y precio; las Existencias no se pueden modificar desde la API. */
+    modificaArticulo: (datos: { idArticulo: number; nombre: string; descripcion: string; precio: number }) =>
+      call("articulos", "modifica_articulo", datos),
+
+    agregaFoto: (idArticulo: number, foto: string) => call("articulos", "agrega_foto", { idArticulo, foto }),
+
+    quitaFoto: (idArticulo: number, idFoto: number) => call("articulos", "quita_foto", { idArticulo, idFoto }),
+
     consultaArticulo: (idArticulo: number) =>
       call<ArticuloDetalle>("articulos", "consulta_articulo", { idArticulo }),
 

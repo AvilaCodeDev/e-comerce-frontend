@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildAltaArticulo, validateArticulo } from "./articulos";
+import { buildAltaArticulo, buildModificaArticulo, validateDatosArticulo } from "./articulos";
+import { validateArticulo } from "./articulos";
 
 const base = {
   nombre: "  Taza mate ",
@@ -53,5 +54,24 @@ describe("validateArticulo", () => {
 
   it("la foto es obligatoria", () => {
     expect(validateArticulo({ ...base, foto: undefined }).foto).toBeDefined();
+  });
+});
+
+describe("validateDatosArticulo", () => {
+  it("no exige existencias ni foto", () => {
+    expect(validateDatosArticulo({ nombre: "Taza", descripcion: "Mate", precio: "10" })).toEqual({});
+  });
+
+  it("valida nombre, descripción y precio", () => {
+    const errors = validateDatosArticulo({ nombre: " ", descripcion: "", precio: "-1" });
+    expect(Object.keys(errors).sort()).toEqual(["descripcion", "nombre", "precio"]);
+  });
+});
+
+describe("buildModificaArticulo", () => {
+  it("arma el cuerpo con el id, texto recortado y precio numérico", () => {
+    expect(
+      buildModificaArticulo(7, { nombre: " Taza ", descripcion: " Mate ", precio: "289.50" }),
+    ).toEqual({ idArticulo: 7, nombre: "Taza", descripcion: "Mate", precio: 289.5 });
   });
 });

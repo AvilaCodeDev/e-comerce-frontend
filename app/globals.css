@@ -39,3 +39,11 @@ a:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
+
+/* Con el teclado abierto las barras inferiores fijas tapan el formulario: se sueltan mientras hay un campo de texto enfocado. */
+@media (pointer: coarse) {
+  body:has(input:not([type="checkbox"], [type="radio"], [type="file"]):focus, textarea:focus, select:focus)
+    .barra-inferior {
+    position: static;
+  }
+}

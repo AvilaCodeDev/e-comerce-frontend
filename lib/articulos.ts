@@ -21,8 +21,10 @@ export function buildAltaArticulo(form: Required<AltaArticuloForm>) {
   };
 }
 
-/** Refleja las reglas del backend; devuelve un mensaje por campo inválido. */
-export function validateArticulo(form: AltaArticuloForm): AltaArticuloErrors {
+export type DatosArticuloForm = Pick<AltaArticuloForm, "nombre" | "descripcion" | "precio">;
+
+/** Refleja las reglas del backend para los datos que también se pueden modificar. */
+export function validateDatosArticulo(form: DatosArticuloForm): AltaArticuloErrors {
   const errors: AltaArticuloErrors = {};
   const nombre = form.nombre.trim();
   const descripcion = form.descripcion.trim();
@@ -38,6 +40,21 @@ export function validateArticulo(form: AltaArticuloForm): AltaArticuloErrors {
   if (!/^\d+(\.\d{1,2})?$/.test(form.precio.trim())) {
     errors.precio = "El precio debe ser 0 o más, con máximo dos decimales.";
   }
+  return errors;
+}
+
+export function buildModificaArticulo(idArticulo: number, form: DatosArticuloForm) {
+  return {
+    idArticulo,
+    nombre: form.nombre.trim(),
+    descripcion: form.descripcion.trim(),
+    precio: Number(form.precio),
+  };
+}
+
+/** Alta: además de los datos generales exige existencias y la foto. */
+export function validateArticulo(form: AltaArticuloForm): AltaArticuloErrors {
+  const errors = validateDatosArticulo(form);
   if (!/^\d+$/.test(form.cantidad.trim())) {
     errors.cantidad = "Las existencias deben ser un número entero de 0 o más.";
   }

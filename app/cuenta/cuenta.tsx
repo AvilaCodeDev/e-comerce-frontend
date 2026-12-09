@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api-client";
-import { buildModificaUsuario, fotoDataUrl, perfilADatos, readBase64, type DatosPersonales } from "@/lib/registro";
+import { portadaSrc } from "@/lib/portadas";
+import { buildModificaUsuario, perfilADatos, readBase64, type DatosPersonales } from "@/lib/registro";
 import { CamposDatosPersonales, leeDatosPersonales } from "../_components/datos-personales";
 import { ChevronLeft } from "../_components/icons";
 import { LogoutButton } from "../_components/logout-button";
@@ -28,7 +29,7 @@ export function Cuenta() {
     try {
       const perfil = await api.consultaUsuario();
       setEmail(perfil.email);
-      setFotoUrl(fotoDataUrl(perfil.foto));
+      setFotoUrl(perfil.foto ? (portadaSrc(perfil.foto) ?? "") : "");
       setDatos(perfilADatos(perfil));
       setStatus("ready");
     } catch (e) {
