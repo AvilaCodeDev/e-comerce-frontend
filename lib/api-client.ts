@@ -94,6 +94,14 @@ export function createApiClient({
 
     listaArticulos: () => call<Articulo[]>("articulos", "lista_articulos"),
 
+    /** Texto vacío vuelve al listado completo: el backend rechaza `busca_articulos` sin texto. */
+    buscaArticulos: (texto: string) => {
+      const buscado = texto.trim();
+      return buscado
+        ? call<Articulo[]>("articulos", "busca_articulos", { texto: buscado })
+        : call<Articulo[]>("articulos", "lista_articulos");
+    },
+
     consultaArticulo: (idArticulo: number) =>
       call<ArticuloDetalle>("articulos", "consulta_articulo", { idArticulo }),
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type Articulo } from "@/lib/api-client";
 import { formatMxn } from "@/lib/moneda";
 import {
@@ -15,6 +15,7 @@ import { Screen } from "../_components/screen";
 import { Portada } from "./portada";
 
 const BASE_CART = 4;
+const RETARDO_BUSQUEDA_MS = 300;
 
 const navItem =
   "flex min-h-14 flex-col items-center justify-center gap-1 text-xs";
@@ -25,20 +26,32 @@ export function Catalogo() {
   const [products, setProducts] = useState<Articulo[]>([]);
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+  const latest = useRef(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(query), RETARDO_BUSQUEDA_MS);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   const load = useCallback(async () => {
+    const request = ++latest.current;
     setStatus("loading");
     try {
-      setProducts(await api.listaArticulos());
+      const result = await api.buscaArticulos(search);
+      if (request !== latest.current) return;
+      setProducts(result);
       setStatus("ready");
     } catch (e) {
+      if (request !== latest.current) return;
       setError(e instanceof Error ? e.message : "Error del servidor");
       setStatus("error");
     }
-  }, []);
+  }, [search]);
 
   useEffect(() => {
-    // Carga inicial desde el servidor al montar el cascarón estático.
+    // Carga inicial y recarga al cambiar el texto buscado (ya con retardo).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
@@ -80,6 +93,8 @@ export function Catalogo() {
           type="search"
           placeholder="Buscar productos"
           aria-label="Buscar productos"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
           className="h-11 w-full rounded-xl border border-line bg-surface pl-[42px] pr-[14px] text-base text-ink"
         />
       </div>
@@ -130,7 +145,9 @@ export function Catalogo() {
           </div>
         )}
         {status === "ready" && products.length === 0 && (
-          <p className="py-10 text-center text-sm text-muted">Aún no hay productos.</p>
+          <p className="py-10 text-center text-sm text-muted">
+            {search.trim() ? "No encontramos productos para tu búsqueda." : "Aún no hay productos."}
+          </p>
         )}
         <div className="grid grid-cols-2 gap-3">
           {status === "ready" && products.map((p) => {

@@ -254,3 +254,28 @@ describe("consultaArticulo", () => {
     expect(detalle.fotos).toEqual([{ idFoto: 3, foto: "iVBORw0KGgo" }]);
   });
 });
+
+describe("buscaArticulos", () => {
+  it("llama busca_articulos con el texto y devuelve los Artículos", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(
+      json(200, [{ id: 1, nombre: "Taza", descripcion: "Mate", precio: 289 }]),
+    );
+
+    const articulos = await api.buscaArticulos("taza");
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("articulos/busca_articulos");
+    expect(JSON.parse(init.body)).toEqual({ texto: "taza" });
+    expect(articulos).toHaveLength(1);
+  });
+
+  it.each(["", "   "])("con texto vacío (%j) usa lista_articulos y no busca_articulos", async (texto) => {
+    fetchMock.mockReturnValue(json(200, []));
+
+    await api.buscaArticulos(texto);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toContain("articulos/lista_articulos");
+  });
+});
