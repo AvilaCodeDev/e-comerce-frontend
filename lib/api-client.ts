@@ -102,6 +102,8 @@ export function createApiClient({
         : call<Articulo[]>("articulos", "lista_articulos");
     },
 
+    altaArticulo: (articulo: Record<string, unknown>) => call("articulos", "alta_articulo", articulo),
+
     consultaArticulo: (idArticulo: number) =>
       call<ArticuloDetalle>("articulos", "consulta_articulo", { idArticulo }),
 

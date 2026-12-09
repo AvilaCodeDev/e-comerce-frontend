@@ -279,3 +279,29 @@ describe("buscaArticulos", () => {
     expect(fetchMock.mock.calls[0][0]).toContain("articulos/lista_articulos");
   });
 });
+
+describe("altaArticulo", () => {
+  it("envía alta_articulo en snake_case con Bearer", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, {}));
+
+    await api.altaArticulo({ nombre: "Taza", descripcion: "Mate", precio: 10, cantidad: 2, fotos: ["AAAA"] });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("articulos/alta_articulo");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(JSON.parse(init.body)).toEqual({
+      nombre: "Taza",
+      descripcion: "Mate",
+      precio: 10,
+      cantidad: 2,
+      fotos: ["AAAA"],
+    });
+  });
+
+  it("propaga el mensaje del servidor", async () => {
+    fetchMock.mockReturnValue(json(400, { mensaje: "Precio inválido" }));
+
+    await expect(api.altaArticulo({})).rejects.toMatchObject({ status: 400, message: "Precio inválido" });
+  });
+});
