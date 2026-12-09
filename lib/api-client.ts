@@ -125,6 +125,9 @@ export function createApiClient({
 
     quitaDelCarrito: (idArticulo: number) => call("compras", "quita_del_carrito", { idArticulo }),
 
+    /** Todo o nada: si falta Existencia de algún Artículo el servidor rechaza y el Carrito queda igual. */
+    finalizaCompra: () => call("compras", "finaliza_compra"),
+
     async logout(): Promise<void> {
       try {
         await call("usuarios", "logout");

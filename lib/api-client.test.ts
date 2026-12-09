@@ -358,3 +358,26 @@ describe("quitaDelCarrito", () => {
     expect(JSON.parse(init.body)).toEqual({ id_articulo: 7 });
   });
 });
+
+describe("finalizaCompra", () => {
+  it("envía finaliza_compra con Bearer y sin cuerpo adicional", async () => {
+    session.setToken("tok");
+    fetchMock.mockReturnValue(json(200, { mensaje: "OK" }));
+
+    await api.finalizaCompra();
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain("compras/finaliza_compra");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(JSON.parse(init.body)).toEqual({});
+  });
+
+  it("propaga el mensaje del servidor cuando faltan Existencias", async () => {
+    fetchMock.mockReturnValue(json(400, { mensaje: "Existencias insuficientes del artículo 7" }));
+
+    await expect(api.finalizaCompra()).rejects.toMatchObject({
+      status: 400,
+      message: "Existencias insuficientes del artículo 7",
+    });
+  });
+});

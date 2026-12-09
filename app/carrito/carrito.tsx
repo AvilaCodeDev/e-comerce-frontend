@@ -19,6 +19,8 @@ export function Carrito() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<number[]>([]);
   const [actionError, setActionError] = useState("");
+  const [paying, setPaying] = useState(false);
+  const [purchased, setPurchased] = useState(false);
 
   const load = useCallback(async () => {
     setStatus("loading");
@@ -54,6 +56,22 @@ export function Carrito() {
     } finally {
       setBusy((prev) => prev.filter((x) => x !== id));
     }
+  };
+
+  const checkout = async () => {
+    setActionError("");
+    setPaying(true);
+    try {
+      await api.finalizaCompra();
+    } catch (e) {
+      setActionError(mensaje(e));
+      setPaying(false);
+      return;
+    }
+    // La Compra ya se hizo: el Carrito vacío se muestra aunque no se pueda releer.
+    setItems([]);
+    setPurchased(true);
+    setPaying(false);
   };
 
   const { articulos: count, subtotal, total, iva } = calculaTotales(items);
@@ -225,9 +243,11 @@ export function Carrito() {
             </div>
             <button
               type="button"
-              className="h-[52px] flex-1 cursor-pointer rounded-xl border-0 bg-accent text-base font-semibold text-bg"
+              onClick={() => void checkout()}
+              disabled={paying}
+              className="h-[52px] flex-1 cursor-pointer rounded-xl border-0 bg-accent text-base font-semibold text-bg disabled:opacity-50"
             >
-              Proceder al pago
+              {paying ? "Procesando…" : "Proceder al pago"}
             </button>
           </div>
         </>
@@ -235,6 +255,11 @@ export function Carrito() {
       {status === "ready" && items.length === 0 && (
         <main className="flex flex-1 flex-col p-4">
           <div className="flex flex-col items-center gap-3 rounded-[14px] border border-line bg-surface px-6 py-12 text-center">
+            {purchased && (
+              <p role="status" className="text-[15px] font-semibold text-accent">
+                ¡Compra realizada con éxito!
+              </p>
+            )}
             <BagIcon size={40} strokeWidth={1.5} className="text-muted" />
             <p className="text-lg font-semibold">Tu carrito está vacío</p>
             <p className="text-[15px] text-muted">
