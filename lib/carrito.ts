@@ -10,7 +10,7 @@ export function totalRenglon(r: RenglonCarrito): number {
 /** Los precios del servidor ya incluyen IVA: el total es la suma y el IVA se desglosa de ella. */
 export function calculaTotales(renglones: RenglonCarrito[]) {
   const articulos = renglones.reduce((s, r) => s + r.cantidad, 0);
-  const subtotal = redondea(renglones.reduce((s, r) => s + r.precio * r.cantidad, 0));
+  const subtotal = redondea(renglones.reduce((s, r) => s + totalRenglon(r), 0));
   const iva = redondea(subtotal - subtotal / (1 + TASA_IVA));
   return { articulos, subtotal, total: subtotal, iva };
 }
