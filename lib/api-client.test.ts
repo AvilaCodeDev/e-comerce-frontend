@@ -214,7 +214,7 @@ describe("listaArticulos", () => {
   it("llama lista_articulos con Bearer y devuelve los Artículos en camelCase", async () => {
     session.setToken("tok");
     fetchMock.mockReturnValue(
-      json(200, [{ id: 1, nombre: "Taza", descripcion: "Mate", precio: 289 }]),
+      json(200, [{ id_articulo: 1, nombre: "Taza", descripcion: "Mate", precio: 289 }]),
     );
 
     const articulos = await api.listaArticulos();
@@ -222,7 +222,7 @@ describe("listaArticulos", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toContain("articulos/lista_articulos");
     expect(init.headers.Authorization).toBe("Bearer tok");
-    expect(articulos).toEqual([{ id: 1, nombre: "Taza", descripcion: "Mate", precio: 289 }]);
+    expect(articulos).toEqual([{ idArticulo: 1, nombre: "Taza", descripcion: "Mate", precio: 289 }]);
   });
 
   it("propaga el mensaje del servidor cuando falla", async () => {
@@ -259,7 +259,7 @@ describe("buscaArticulos", () => {
   it("llama busca_articulos con el texto y devuelve los Artículos", async () => {
     session.setToken("tok");
     fetchMock.mockReturnValue(
-      json(200, [{ id: 1, nombre: "Taza", descripcion: "Mate", precio: 289 }]),
+      json(200, [{ id_articulo: 1, nombre: "Taza", descripcion: "Mate", precio: 289 }]),
     );
 
     const articulos = await api.buscaArticulos("taza");

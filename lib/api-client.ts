@@ -36,7 +36,7 @@ async function errorMessage(response: Response): Promise<string> {
   return "Error del servidor";
 }
 
-export type Articulo = { id: number; nombre: string; descripcion: string; precio: number };
+export type Articulo = { idArticulo: number; nombre: string; descripcion: string; precio: number };
 
 export type AltaArticulo = {
   nombre: string;

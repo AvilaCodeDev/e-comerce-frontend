@@ -67,7 +67,7 @@ export function Catalogo() {
   }, []);
 
   const addToCart = async (product: Articulo) => {
-    const id = product.id;
+    const id = product.idArticulo;
     setCartError("");
     setAdding((prev) => [...prev, id]);
     try {
@@ -189,13 +189,13 @@ export function Catalogo() {
         )}
         <div className="grid grid-cols-2 gap-3">
           {status === "ready" && products.map((p) => {
-            const isAdded = cart.some((r) => r.idArticulo === p.id);
+            const isAdded = cart.some((r) => r.idArticulo === p.idArticulo);
             return (
               <article
-                key={p.id}
+                key={p.idArticulo}
                 className="flex flex-col overflow-hidden rounded-[14px] border border-line bg-surface"
               >
-                <Portada idArticulo={p.id} nombre={p.nombre} />
+                <Portada idArticulo={p.idArticulo} nombre={p.nombre} />
                 <div className="flex flex-1 flex-col gap-1 p-3">
                   <h2 className="min-h-[38px] text-sm font-medium leading-[1.35]">
                     {p.nombre}
@@ -226,7 +226,7 @@ export function Catalogo() {
                       <button
                         type="button"
                         onClick={() => void addToCart(p)}
-                        disabled={adding.includes(p.id)}
+                        disabled={adding.includes(p.idArticulo)}
                         aria-label={`Agregar ${p.nombre} al carrito`}
                         className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-xl bg-accent text-bg disabled:opacity-50"
                       >
